@@ -96,6 +96,32 @@
   f.querySelector('.fdone').hidden = false;
  });
 
+ /* ---------- phone composition, decided before the engine mounts ----------
+    The engine reads each act's device and span once, at mount. On a phone:
+    shorter pins (the gate stays the longest), the rail becomes a native swipe
+    and the quotes become plain stacked cards, so nothing hijacks the thumb. */
+ const PHONE_MQ = matchMedia('(max-width: 899px)');
+ const PHONE = PHONE_MQ.matches;
+ if (PHONE) {
+  D.getElementById('top').setAttribute('data-sc-span', '1.5');
+  D.getElementById('gate').setAttribute('data-sc-span', '2.4');
+  // the second hero line holds through the slide-out instead of leaving an empty screen
+  D.querySelector('#top .hero__two').setAttribute('data-sc-cue', '0.5 1 0.12 0');
+  const wob = D.getElementById('wob'), rail = D.getElementById('rail'), mir = wob.querySelector('.wob__mirror');
+  wob.setAttribute('data-sc-act', 'flow'); wob.removeAttribute('data-sc-span');
+  rail.removeAttribute('data-sc-pan');
+  rail.setAttribute('role', 'list'); rail.setAttribute('aria-label', 'מבחר הפקות, החלקה לצדדים');
+  const lead = rail.querySelector('.rail__lead'), end = rail.querySelector('.rail__end');
+  lead.className = 'wob__lead'; lead.insertAdjacentHTML('beforeend', '<p class="wob__hint" aria-hidden="true">החליקו לעוד הפקות ←</p>');
+  end.className = 'wob__end';
+  mir.before(lead); mir.after(end);
+  const press = D.getElementById('press');
+  press.setAttribute('data-sc-act', 'flow'); press.removeAttribute('data-sc-span');
+  press.querySelectorAll('[data-sc-cue],[data-sc-kinetic],[data-open]').forEach(el => { el.removeAttribute('data-sc-cue'); el.removeAttribute('data-sc-kinetic'); el.removeAttribute('data-open'); });
+ }
+ // crossing the phone/desktop line (tablet rotation) rebuilds the page in the other composition
+ PHONE_MQ.addEventListener && PHONE_MQ.addEventListener('change', () => location.reload());
+
  /* ---------- engine ---------- */
  const sc = window.ScrollCraft.mount(D.body);
  const actOf = el => sc.acts.find(a => a.el === el);
@@ -153,10 +179,22 @@
  const portal = D.getElementById('portal'), photo = D.getElementById('hero-photo'), dc = D.getElementById('dc'), dcImg = dc.querySelector('img');
  const DCN = 31, dcFrames = [];
  const loadDc = () => { if (dcFrames.length) return; for (let i = 0; i < DCN; i++) { const im = new Image(); im.decoding = 'async'; im.src = `assets/dc/dc${String(i).padStart(2, '0')}.webp`; dcFrames.push(im); } };
- if (RM) dcImg.src = `assets/dc/dc${DCN - 1}.webp`; else { if (document.readyState === 'complete') loadDc(); else addEventListener('load', loadDc); }
+ // phones never fetch the dreamcatcher: not the poster frame, not the 31-frame spin
+ if (!PHONE) {
+  if (RM) dcImg.src = `assets/dc/dc${DCN - 1}.webp`;
+  else { dcImg.src = dcImg.dataset.src; if (document.readyState === 'complete') loadDc(); else addEventListener('load', loadDc); }
+ }
  let heroLast = -1;
  const heroTick = () => {
   if (RM || !heroAct) return;
+  if (PHONE) {
+   // two planes on a phone: the arch lifts a little, the photo inside pushes in
+   const p = heroAct.p; if (Math.abs(p - heroLast) < 0.0005) return; heroLast = p;
+   const e = smooth(p);
+   portal.style.transform = `translate3d(0,${(-4 * e).toFixed(2)}svh,0) scale(${(1 + 0.06 * e).toFixed(4)})`;
+   photo.style.transform = `scale(${(1.02 + 0.1 * e).toFixed(4)})`;
+   return;
+  }
   const p = heroAct.p; if (Math.abs(p - heroLast) < 0.0005) return; heroLast = p;
   const e = smooth(p);
   // near plane (brass arch + window) lifts and grows, the photo inside pushes in more slowly
@@ -221,6 +259,7 @@
  };
  // the hero publishes its painted state for the harness too
  const heroStage = D.querySelector('#top [data-sc-stage]');
+
  const loop = () => {
   heroTick(); gateTick();
   if (heroAct) heroStage.setAttribute('data-sc-verify-state', String(Math.round(heroAct.p * 60)));
