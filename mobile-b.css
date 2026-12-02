@@ -11,6 +11,9 @@
 
 @media (max-width:899px){
 
+ /* keyboard focus never parks under the booking dock */
+ html{scroll-padding-bottom:96px}
+
  /* anchors land below the fixed bar, not under it */
  #offer,#offer-halls,#faq,#contact,#book{scroll-margin-top:calc(var(--bar-h,58px) + 12px)}
 

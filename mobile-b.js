@@ -39,7 +39,7 @@
  if (!dock) {
   dock = D.createElement('a');
   dock.className = 'dock'; dock.id = 'dock'; dock.href = '#contact'; dock.textContent = 'לשריון תאריך';
-  D.body.appendChild(dock);
+  (D.getElementById('home') || D.body).appendChild(dock); // inside the main landmark
  }
  const home = D.getElementById('home'), hero = D.getElementById('top'), gate = D.getElementById('gate'), contact = D.getElementById('contact');
  const prog = D.getElementById('prog'), lb = D.getElementById('lb');

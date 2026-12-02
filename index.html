@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>קרקס בראבו | קרקס שמספר סיפור. כל שנה עולם חדש, מאז 2014</title>
 <meta name="description" content="קרקס בראבו: קרקס תיאטרלי לכל המשפחה. כל שנה עולם חדש, מאז 2014. מעל 1,000,000 צופים ב־12 שנה. להיכלי תרבות, מתנ״סים ורשויות בכל הארץ.">
 <meta name="theme-color" content="#120E2E">
@@ -50,7 +52,10 @@ body{font-size:clamp(1.0625rem,1rem + .25vw,1.1875rem);line-height:1.65;letter-s
 a{color:inherit}
 .skip{position:fixed;top:8px;right:8px;z-index:200;background:var(--sc-accent);color:var(--sc-accent-ink);padding:10px 16px;border-radius:var(--sc-r-md);font-weight:700;transform:translateY(-200%)}
 .skip:focus{transform:none}
+[data-route-focus]:focus{outline:none} /* a section that receives focus after an anchor jump is not a control: no ring */
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* screen-reader notes inside cards and new-tab links stay anchored to their own box (a stray one in a scroll rail widened the page) */
+.pcard,.vcard,a[target=_blank]:not(.dock){position:relative}
 
 /* ---------- buttons, one label per intent: "לשריון תאריך" ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:52px;padding:0 1.4em;border-radius:var(--sc-r-md);
@@ -112,7 +117,7 @@ a{color:inherit}
 .hero__lede{font-size:clamp(1.2rem,1rem + 1vw,1.6rem);font-weight:700;margin:14px 0 0;color:var(--sc-ink)}
 .hero__ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .hero__season{margin:14px 0 0;font-weight:700;color:var(--sc-accent);font-size:1rem}
-.hero__two{position:absolute;z-index:5}
+.hero__two{position:absolute;z-index:5;pointer-events:none} /* text only: while faded out it must not swallow taps on the hero button below it */
 .hero__two p{font-family:var(--sc-font-display);font-weight:800;font-size:clamp(1.9rem,7.4vw,3.6rem);line-height:1.05;margin:0}
 .hero__two p span{display:block;color:var(--sc-accent)}
 .hero .credit{position:absolute;z-index:5}
@@ -332,7 +337,7 @@ a{color:inherit}
 .book .row2+.row2,.book fieldset{margin-top:14px}
 .fld{display:flex;flex-direction:column;gap:6px;border:0;padding:0;margin:0;min-width:0}
 .fld label,.fld legend{font-weight:700;font-size:.98rem}
-.fld input{min-height:50px;border-radius:var(--sc-r-md);border:2px solid #B9AED6;background:#fff;padding:0 14px;color:#1A1030;font-size:1.05rem}
+.fld input{min-height:50px;border-radius:var(--sc-r-md);border:2px solid #8A7FAE;background:#fff;padding:0 14px;color:#1A1030;font-size:1.05rem}
 .fld input:focus{border-color:#1A1030;outline:none;box-shadow:0 0 0 3px rgba(26,16,48,.25)}
 .fld input[aria-invalid=true]{border-color:#B3122E}
 .err{color:#A30F2A;font-weight:700;font-size:.92rem}
@@ -340,7 +345,7 @@ a{color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;inset:0}
-.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #B9AED6;font-weight:700;cursor:pointer;background:#fff}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #8A7FAE;font-weight:700;cursor:pointer;background:#fff}
 .chip input:checked+span{background:#1A1030;color:#FFC83D;border-color:#1A1030}
 .chip input:focus-visible+span{outline:2px solid #1A1030;outline-offset:3px}
 .book .btn{width:100%;margin-top:22px;min-height:56px;font-size:1.15rem}
@@ -359,6 +364,7 @@ a{color:inherit}
 .fnav a{font-weight:700;text-decoration:none;padding:6px 0}
 .contact-line{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:12px 0 0;font-weight:700}
 .legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:18px;font-size:.85rem;color:#FFD3DA}
+.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#FFF6E9;font-weight:700}
 
 /* ============ WORLD page ============ */
 .wpage{background:var(--g-teal);padding:calc(var(--bar-h) + 48px) 0 0}
@@ -488,7 +494,7 @@ a{color:inherit}
  .quote cite{font-size:1rem;margin-top:10px;line-height:1.55}
 
  /* selected videos (top half) */
- .vids{grid-auto-columns:74%!important;gap:12px}
+ .vids{grid-auto-columns:74%!important;gap:12px;contain:paint} /* without it the revealed RTL carousel widens the phone layout viewport and the whole page slides sideways */
  .vcard__nm{font-size:1.15rem}
  .vcard__go{font-size:1rem}
  .vhead{flex-direction:column;align-items:flex-start;gap:4px}
@@ -521,7 +527,7 @@ a{color:inherit}
 <header class="bar" id="bar">
  <a class="bar__logo" href="#top" aria-label="קרקס בראבו, לראש הדף"><img src="assets/fx/logo-cream.svg" alt="קרקס בראבו" width="900" height="198"></a>
  <a class="btn bar__cta" href="#contact">לשריון תאריך</a>
- <button class="menu-btn" type="button" id="menu-open" aria-haspopup="dialog" aria-controls="prog"><i aria-hidden="true"></i><span>התוכנייה</span><b class="vh">פתיחת התפריט</b></button>
+ <button class="menu-btn" type="button" id="menu-open" aria-haspopup="dialog" aria-controls="prog" aria-expanded="false"><i aria-hidden="true"></i><span>התוכנייה</span><b class="vh">פתיחת התפריט</b></button>
 </header>
 
 <dialog class="prog" id="prog" aria-label="התוכנייה: תפריט">
@@ -558,7 +564,7 @@ a{color:inherit}
    </div>
    <div class="dc" id="dc" aria-hidden="true"><img data-src="assets/dc/dc00.webp" alt="" width="380" height="558"></div>
    <div class="hero__scrim" aria-hidden="true"></div>
-   <div class="hero__copy" data-sc-cue="0 0.55 0 0.12">
+   <div class="hero__copy" data-sc-cue="0 0.55 0 0.12" data-open="0">
     <h1 id="h-home">קרקס שמספר סיפור<span class="dot">.</span></h1>
     <p class="hero__lede">כל שנה עולם חדש. מאז&nbsp;<span class="num">2014</span>.</p>
     <div class="hero__ctas"><a class="btn" href="#contact">לשריון תאריך</a><a class="btn btn--ghost hero__alt" href="#world">כל ההפקות מאז&nbsp;<span class="num">2014</span></a></div>
@@ -624,7 +630,7 @@ a{color:inherit}
    <div class="gate__copy gate__post" data-sc-cue="0.6 1 0.12 0.03" data-open="0.82">
     <h2 class="sc-display" id="h-gate">שער החלומות <span class="acc">נפתח.</span></h2>
     <p class="gate__meta"><span class="slogan">קרקס החלומות: שחלום עולה על כל דמיון</span>מבית בראבו · חנוכה&nbsp;<span class="num">2026</span> ברחבי הארץ</p>
-    <div class="gate__links"><a class="btn" href="#contact">לשריון תאריך</a><a class="tlink" href="https://www.youtube.com/watch?v=itvheW3tKSc" target="_blank" rel="noopener">לסרטון ביוטיוב</a><a class="tlink" href="https://www.kupat.co.il/show/bravo-circus" target="_blank" rel="noopener">למשפחות: כרטיסים בקופת תל אביב</a></div>
+    <div class="gate__links"><a class="btn" href="#contact">לשריון תאריך</a><a class="tlink" href="https://www.youtube.com/watch?v=itvheW3tKSc" target="_blank" rel="noopener noreferrer">לסרטון ביוטיוב</a><a class="tlink" href="https://www.kupat.co.il/show/bravo-circus" target="_blank" rel="noopener noreferrer">למשפחות: כרטיסים בקופת תל אביב</a></div>
    </div>
    <button class="gate__ctl" id="gate-ctl" type="button" aria-label="עצירת הסרטון">❚❚</button>
    <span class="credit">צילום: <bdi dir="ltr">Alena Circus Photo</bdi></span>
@@ -658,19 +664,19 @@ a{color:inherit}
    <h2 class="press__label" id="h-press">אמרו עלינו</h2>
    <blockquote class="quote" data-sc-cue="0 0.27 0 0.1" data-open="0.1">
     <q data-sc-kinetic="lines">מופע וירטואוזי וססגוני ברמה בינלאומית.</q>
-    <cite><b>צדוק בן משה, סגן ראש העיר פתח תקווה</b>כפי שצוטט ב־<bdi dir="ltr">BE106</bdi> חדשות פתח תקווה, נובמבר <span class="num">2025</span>, על "הרפתקאות היער האבוד" · <a href="https://www.be106.net/207/120454" target="_blank" rel="noopener">לכתבה</a></cite>
+    <cite><b>צדוק בן משה, סגן ראש העיר פתח תקווה</b>כפי שצוטט ב־<bdi dir="ltr">BE106</bdi> חדשות פתח תקווה, נובמבר <span class="num">2025</span>, על "הרפתקאות היער האבוד" · <a href="https://www.be106.net/207/120454" target="_blank" rel="noopener noreferrer">לכתבה</a></cite>
    </blockquote>
    <blockquote class="quote" data-sc-cue="0.26 0.52 0.1 0.1" data-open="0.39">
     <q>מופע קרקס וירטואוזי מבית היוצר של קרקס בראבו.</q>
-    <cite><b>מעריב, נובמבר <span class="num">2021</span></b>על "לילה מטורף במוזיאון" · <a href="https://www.maariv.co.il/culture/theater-art/Article-874549" target="_blank" rel="noopener">לכתבה</a></cite>
+    <cite><b>מעריב, נובמבר <span class="num">2021</span></b>על "לילה מטורף במוזיאון" · <a href="https://www.maariv.co.il/culture/theater-art/Article-874549" target="_blank" rel="noopener noreferrer">לכתבה</a></cite>
    </blockquote>
    <blockquote class="quote" data-sc-cue="0.51 0.77 0.1 0.1" data-open="0.64">
     <q>המופע משלב אמני קרקס מכל העולם, תפאורה ואפקטים.</q>
-    <cite><b>מעריב, נובמבר <span class="num">2022</span></b>על "תעלומת היער המסתורי" · <a href="https://www.maariv.co.il/culture/theater-art/Article-959902" target="_blank" rel="noopener">לכתבה</a></cite>
+    <cite><b>מעריב, נובמבר <span class="num">2022</span></b>על "תעלומת היער המסתורי" · <a href="https://www.maariv.co.il/culture/theater-art/Article-959902" target="_blank" rel="noopener noreferrer">לכתבה</a></cite>
    </blockquote>
    <blockquote class="quote" data-sc-cue="0.76 1 0.1 0.03" data-open="0.9">
     <q>מופע קרקס חדש בהנחיית אחינומי.</q>
-    <cite><b>מעריב, נובמבר <span class="num">2026</span></b>מדריך מופעי חנוכה <span class="num">2026</span>. אחינומי היא אחינועם פורת, מנחת קרקס החלומות · <a href="https://www.maariv.co.il/culture/theater-art/article-1386706" target="_blank" rel="noopener">לכתבה</a></cite>
+    <cite><b>מעריב, נובמבר <span class="num">2026</span></b>מדריך מופעי חנוכה <span class="num">2026</span>. אחינומי היא אחינועם פורת, מנחת קרקס החלומות · <a href="https://www.maariv.co.il/culture/theater-art/article-1386706" target="_blank" rel="noopener noreferrer">לכתבה</a></cite>
    </blockquote>
   </div>
  </section>
@@ -685,12 +691,12 @@ a{color:inherit}
       <h2 class="sc-display">סרטונים נבחרים</h2>
       <p class="lead">רגעים מתוך ההפקות שלנו. הסרטונים נפתחים ביוטיוב, בלשונית חדשה.</p>
      </div>
-     <a class="tlink" href="https://www.youtube.com/channel/UCKDVlRiAzlk0ID_VENA0Clg" target="_blank" rel="noopener">לערוץ היוטיוב של קרקס בראבו</a>
+     <a class="tlink" href="https://www.youtube.com/channel/UCKDVlRiAzlk0ID_VENA0Clg" target="_blank" rel="noopener noreferrer">לערוץ היוטיוב של קרקס בראבו</a>
     </div>
     <ul class="vids" role="list" data-sc-in data-sc-stagger="60">
-     <li><a class="vcard" href="https://www.youtube.com/watch?v=itvheW3tKSc" target="_blank" rel="noopener" style="--prod:#2A1546" aria-label="צפייה ביוטיוב: קרקס החלומות, חנוכה 2026 (נפתח בלשונית חדשה)"><span class="vcard__art"><img src="assets/p/thumb/2026_hanukkah_circus-of-dreams.webp" alt="" width="600" height="849" loading="lazy"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span><span class="vcard__meta"><span class="vcard__nm">קרקס החלומות</span><span>חנוכה&nbsp;<span class="num">2026</span></span><span class="vcard__go">לצפייה ביוטיוב ↗</span></span></a></li>
-     <li><a class="vcard" href="https://www.youtube.com/watch?v=Msn5Cos-yp8" target="_blank" rel="noopener" style="--prod:#16260F" aria-label="צפייה ביוטיוב: הרפתקאות היער האבוד, חנוכה 2025 (נפתח בלשונית חדשה)"><span class="vcard__art"><img src="assets/p/thumb/2025_hanukkah_lost-forest-adventures.webp" alt="" width="600" height="849" loading="lazy"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span><span class="vcard__meta"><span class="vcard__nm">הרפתקאות היער האבוד</span><span>חנוכה&nbsp;<span class="num">2025</span></span><span class="vcard__go">לצפייה ביוטיוב ↗</span></span></a></li>
-     <li><a class="vcard" href="https://www.youtube.com/watch?v=xisdbs4K3rM" target="_blank" rel="noopener" style="--prod:#33200F" aria-label="צפייה ביוטיוב: לילה מטורף במוזיאון, פסח 2024 (נפתח בלשונית חדשה)"><span class="vcard__art"><img src="assets/p/thumb/2024_pesach_crazy-night-museum.webp" alt="" width="600" height="849" loading="lazy"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span><span class="vcard__meta"><span class="vcard__nm">לילה מטורף במוזיאון</span><span>פסח&nbsp;<span class="num">2024</span></span><span class="vcard__go">לצפייה ביוטיוב ↗</span></span></a></li>
+     <li><a class="vcard" href="https://www.youtube.com/watch?v=itvheW3tKSc" target="_blank" rel="noopener noreferrer" style="--prod:#2A1546"><span class="vcard__art"><img src="assets/p/thumb/2026_hanukkah_circus-of-dreams.webp" alt="" width="600" height="849" loading="lazy"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span><span class="vcard__meta"><span class="vcard__nm">קרקס החלומות</span><span>חנוכה&nbsp;<span class="num">2026</span></span><span class="vcard__go">לצפייה ביוטיוב ↗<span class="vh"> (נפתח בלשונית חדשה)</span></span></span></a></li>
+     <li><a class="vcard" href="https://www.youtube.com/watch?v=Msn5Cos-yp8" target="_blank" rel="noopener noreferrer" style="--prod:#16260F"><span class="vcard__art"><img src="assets/p/thumb/2025_hanukkah_lost-forest-adventures.webp" alt="" width="600" height="849" loading="lazy"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span><span class="vcard__meta"><span class="vcard__nm">הרפתקאות היער האבוד</span><span>חנוכה&nbsp;<span class="num">2025</span></span><span class="vcard__go">לצפייה ביוטיוב ↗<span class="vh"> (נפתח בלשונית חדשה)</span></span></span></a></li>
+     <li><a class="vcard" href="https://www.youtube.com/watch?v=xisdbs4K3rM" target="_blank" rel="noopener noreferrer" style="--prod:#33200F"><span class="vcard__art"><img src="assets/p/thumb/2024_pesach_crazy-night-museum.webp" alt="" width="600" height="849" loading="lazy"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span><span class="vcard__meta"><span class="vcard__nm">לילה מטורף במוזיאון</span><span>פסח&nbsp;<span class="num">2024</span></span><span class="vcard__go">לצפייה ביוטיוב ↗<span class="vh"> (נפתח בלשונית חדשה)</span></span></span></a></li>
     </ul>
    </div>
 
@@ -709,7 +715,7 @@ a{color:inherit}
        <li><span class="k">ב׳</span><div><b>תקרה של <span class="num">10</span> מ׳ ונקודות תלייה</b><p>מאפשרות את המופע המלא, כולל אקרובטיקה אווירית. באולם נמוך יותר עולה גרסה ללא אקרובטיקה אווירית.</p></div></li>
        <li><span class="k">ג׳</span><div><b>ביטוח ובטיחות</b><p>אישורי ביטוח וטפסי בטיחות לפי דרישות כל אולם.</p></div></li>
       </ul>
-      <p class="spec-note">מפרט טכני מלא נשלח לפי בקשה. <a href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%A4%D7%A8%D7%98%20%D7%94%D7%98%D7%9B%D7%A0%D7%99%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener">לבקשת המפרט בוואטסאפ</a></p>
+      <p class="spec-note">מפרט טכני מלא נשלח לפי בקשה. <a href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%A4%D7%A8%D7%98%20%D7%94%D7%98%D7%9B%D7%A0%D7%99%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener noreferrer">לבקשת המפרט בוואטסאפ</a></p>
      </div>
      <div class="present" id="present" data-sc-in>
       <h3>מה אני מציגה לרשות?</h3>
@@ -752,7 +758,7 @@ a{color:inherit}
       <li>היכלי תרבות ואולמות שכבר אירחו אותנו. <a href="#offer-halls" class="inl">לרשימת האולמות</a></li>
      </ul></div></details>
      <details><summary>המופע יתאים לאולם שלנו?</summary><div class="body"><p>כן. המופע מתאים את עצמו לכל גודל אולם ובמה, מאולמות קטנים ומתנ״סים ועד אולמות של יותר מ־<span class="num">1,100</span> מקומות. באולם עם תקרה גבוהה ונקודות תלייה עולה המופע המלא עם אקרובטיקה אווירית, ובאולם נמוך יותר עולה גרסה ללא אקרובטיקה אווירית.</p></div></details>
-     <details><summary>מה צריך מהאולם?</summary><div class="body"><p>המופע מתאים את עצמו לכל גודל אולם ובמה. מהאולם צריך במה, חשמל, חדרי הלבשה וסדרנות לפי הנהלים שלכם. מופע הכולל אקרובטיקה אווירית דורש נקודות תלייה בתקרת האולם וגובה תקרה של <span class="num">10</span> מ׳ לפחות. באולם נמוך יותר מעלים גרסה של המופע ללא אקרובטיקה אווירית. כך המופע מתאים גם לאולמות קטנים ולמתנ״סים. ביטוח ובטיחות לפי דרישות כל אולם. מפרט טכני מלא נשלח לפי בקשה: <a class="inl" href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%A4%D7%A8%D7%98%20%D7%94%D7%98%D7%9B%D7%A0%D7%99%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener">לבקשת המפרט בוואטסאפ</a>.</p></div></details>
+     <details><summary>מה צריך מהאולם?</summary><div class="body"><p>המופע מתאים את עצמו לכל גודל אולם ובמה. מהאולם צריך במה, חשמל, חדרי הלבשה וסדרנות לפי הנהלים שלכם. מופע הכולל אקרובטיקה אווירית דורש נקודות תלייה בתקרת האולם וגובה תקרה של <span class="num">10</span> מ׳ לפחות. באולם נמוך יותר מעלים גרסה של המופע ללא אקרובטיקה אווירית. כך המופע מתאים גם לאולמות קטנים ולמתנ״סים. ביטוח ובטיחות לפי דרישות כל אולם. מפרט טכני מלא נשלח לפי בקשה: <a class="inl" href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%A4%D7%A8%D7%98%20%D7%94%D7%98%D7%9B%D7%A0%D7%99%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener noreferrer">לבקשת המפרט בוואטסאפ</a>.</p></div></details>
      <details><summary>מה אתם מביאים?</summary><div class="body"><p>אנחנו מביאים את אמני הקרקס, המנחה, התפאורה, ההגברה, התאורה והצוות הטכני שמקים, מפעיל ומפרק.</p></div></details>
      <details><summary>כמה זמן נמשך המופע, וכמה הופעות אפשר לקיים ביום?</summary><div class="body"><p><span class="num">75</span> דקות ללא הפסקה. אפשר לקיים עד <span class="num">3</span> הופעות ביום באותו אולם, למשל בבוקר, בצהריים ואחר הצהריים.</p></div></details>
      <details><summary>לאילו גילאים המופע מתאים?</summary><div class="body"><p>גילאי <span class="num">3–12</span> וכל המשפחה. בהופעות הפתוחות לקהל נדרש כרטיס לכל צופה, בכל גיל.</p></div></details>
@@ -774,15 +780,15 @@ a{color:inherit}
      <span class="who">ישראל אדם</span>
      <span class="role">מנכ״ל קרקס בראבו</span>
      <a class="tel" href="tel:+972546303388"><span class="num">054-6303388</span></a>
-     <a href="https://www.circusbravo.co.il" target="_blank" rel="noopener"><span class="num">www.circusbravo.co.il</span></a>
+     <a href="https://www.circusbravo.co.il" target="_blank" rel="noopener noreferrer"><span class="num">www.circusbravo.co.il</span></a>
     </div>
-    <div class="close__ctas"><a class="btn btn--ghost" href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%20%D7%99%D7%A9%D7%A8%D7%90%D7%9C%2C%20%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%94%D7%95%D7%A4%D7%A2%D7%94%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>וואטסאפ ישיר</a></div>
+    <div class="close__ctas"><a class="btn btn--ghost" href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%20%D7%99%D7%A9%D7%A8%D7%90%D7%9C%2C%20%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%94%D7%95%D7%A4%D7%A2%D7%94%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>וואטסאפ ישיר</a></div>
    </div>
    <div data-sc-reveal="up" data-sc-reveal-at="0.05 0.32">
     <div class="ticket">
      <div class="ticket__head"><img src="assets/fx/logo-cream.svg" alt="קרקס בראבו" width="900" height="198"><span>לשריון תאריך</span></div>
      <form class="book" id="book" novalidate>
-      <p class="fnote"><span class="req">*</span> שדה חובה</p>
+      <p class="fnote"><span class="req">*</span> שדה חובה</p><p class="vh" id="f-sum" aria-live="polite"></p>
       <div class="row2">
        <div class="fld"><label for="f-name">שם מלא <span class="req">*</span></label><input id="f-name" name="name" autocomplete="name" required aria-required="true" aria-describedby="f-name-e"><span class="err" id="f-name-e" hidden>חסר לנו שם כדי לחזור אליכם.</span></div>
        <div class="fld"><label for="f-org">רשות, יישוב או מתנ״ס <span class="req">*</span></label><input id="f-org" name="org" autocomplete="organization" required aria-required="true" aria-describedby="f-org-e"><span class="err" id="f-org-e" hidden>חסרים לנו רשות או יישוב כדי לחזור אליכם.</span></div>
@@ -817,13 +823,13 @@ a{color:inherit}
     <a href="#top" aria-label="קרקס בראבו, לראש הדף"><img class="flogo" src="assets/fx/logo-cream.svg" alt="קרקס בראבו" width="900" height="198" loading="lazy"></a>
     <p class="tag">קרקס תיאטרלי לכל המשפחה · כל שנה עולם חדש · מאז <span class="num">2014</span></p>
     <div class="soc">
-     <a href="https://www.instagram.com/circusbravo/" target="_blank" rel="noopener" aria-label="קרקס בראבו באינסטגרם"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.4.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.4.1-4 .1s-3 0-4-.1C5.3 20 4 18.7 3.9 16c-.1-1-.1-1.4-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1 0 1.3-.1 4-.1zM12 2c-2.7 0-3.1 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg></a>
-     <a href="https://www.tiktok.com/@circusbravo" target="_blank" rel="noopener" aria-label="קרקס בראבו בטיקטוק"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.2a6.2 6.2 0 1 0 5.3 6.1V8.6a7.5 7.5 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.7z"/></svg></a>
-     <a href="https://www.youtube.com/channel/UCKDVlRiAzlk0ID_VENA0Clg" target="_blank" rel="noopener" aria-label="קרקס בראבו ביוטיוב"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.8 3z"/></svg></a>
+     <a href="https://www.instagram.com/circusbravo/" target="_blank" rel="noopener noreferrer" aria-label="קרקס בראבו באינסטגרם"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.4.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.4.1-4 .1s-3 0-4-.1C5.3 20 4 18.7 3.9 16c-.1-1-.1-1.4-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1 0 1.3-.1 4-.1zM12 2c-2.7 0-3.1 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg></a>
+     <a href="https://www.tiktok.com/@circusbravo" target="_blank" rel="noopener noreferrer" aria-label="קרקס בראבו בטיקטוק"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.2a6.2 6.2 0 1 0 5.3 6.1V8.6a7.5 7.5 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.7z"/></svg></a>
+     <a href="https://www.youtube.com/channel/UCKDVlRiAzlk0ID_VENA0Clg" target="_blank" rel="noopener noreferrer" aria-label="קרקס בראבו ביוטיוב"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.8 3z"/></svg></a>
     </div>
     <nav class="fnav" aria-label="ניווט תחתון"><a href="#gate">קרקס החלומות</a><a href="#world">עולם בראבו</a><a href="#videos">סרטונים</a><a href="#offer">לרכזי ורכזות תרבות</a><a href="#press">אמרו עלינו</a><a href="#faq">שאלות נפוצות</a><a href="#contact">צרו קשר</a></nav>
-    <p class="contact-line"><span>ישראל אדם, מנכ״ל</span><a href="tel:+972546303388"><span class="num">054-6303388</span></a><a href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%20%D7%99%D7%A9%D7%A8%D7%90%D7%9C%2C%20%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%94%D7%95%D7%A4%D7%A2%D7%94%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener">וואטסאפ</a><a href="https://www.circusbravo.co.il" target="_blank" rel="noopener"><span class="num">www.circusbravo.co.il</span></a></p>
-    <div class="legal"><span>© א.א בראבו גרופ בע״מ</span><span>צילומי המופע: <bdi dir="ltr">Alena Circus Photo</bdi></span></div>
+    <p class="contact-line"><span>ישראל אדם, מנכ״ל</span><a href="tel:+972546303388"><span class="num">054-6303388</span></a><a href="https://wa.me/972546303388?text=%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%9B%D7%A0%D7%A1%20%D7%A8%D7%9B%D7%96%D7%99%20%D7%94%D7%AA%D7%A8%D7%91%D7%95%D7%AA.%20%D7%A9%D7%9C%D7%95%D7%9D%20%D7%99%D7%A9%D7%A8%D7%90%D7%9C%2C%20%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%94%D7%95%D7%A4%D7%A2%D7%94%20%D7%A9%D7%9C%20%D7%A7%D7%A8%D7%A7%D7%A1%20%D7%91%D7%A8%D7%90%D7%91%D7%95." target="_blank" rel="noopener noreferrer">וואטסאפ</a><a href="https://www.circusbravo.co.il" target="_blank" rel="noopener noreferrer"><span class="num">www.circusbravo.co.il</span></a></p>
+    <div class="legal"><span>© א.א בראבו גרופ בע״מ</span><span>צילומי המופע: <bdi dir="ltr">Alena Circus Photo</bdi></span><a href="accessibility.html">הצהרת נגישות</a></div>
    </div>
   </footer>
  </section>
@@ -836,19 +842,19 @@ a{color:inherit}
    <p class="eyebrow">כל שנה עולם חדש · מאז&nbsp;<span class="num">2014</span></p>
    <h1 class="sc-display" id="h-worldp" tabindex="-1">עולם בראבו</h1>
    <p class="lead">כל ההפקות מבית בראבו, מהחדש לישן. לחצו על הפקה כדי לראות את הפוסטר בגדול.</p>
-   <div class="wgrid" id="wgrid" role="list" aria-label="הפקות קרקס בראבו"></div>
+   <div class="wgrid" id="wgrid" role="group" aria-label="הפקות קרקס בראבו"></div>
   </div>
   <div class="pfoot">
    <div class="sc-wrap">
     <h2 class="sc-display">העולם הבא יכול לעלות אצלכם</h2>
     <div class="ctas"><a class="btn" href="#contact">לשריון תאריך</a><a class="btn btn--ghost" href="#gate">לקרקס החלומות</a></div>
-    <p class="yt"><span>צפו ביוטיוב:</span><a href="https://www.youtube.com/watch?v=Msn5Cos-yp8" target="_blank" rel="noopener">הרפתקאות היער האבוד · חנוכה <span class="num">2025</span></a><a href="https://www.youtube.com/watch?v=xisdbs4K3rM" target="_blank" rel="noopener">לילה מטורף במוזיאון · פסח <span class="num">2024</span></a></p>
+    <p class="yt"><span>צפו ביוטיוב:</span><a href="https://www.youtube.com/watch?v=Msn5Cos-yp8" target="_blank" rel="noopener noreferrer">הרפתקאות היער האבוד · חנוכה <span class="num">2025</span></a><a href="https://www.youtube.com/watch?v=xisdbs4K3rM" target="_blank" rel="noopener noreferrer">לילה מטורף במוזיאון · פסח <span class="num">2024</span></a></p>
    </div>
   </div>
   <div class="wfoot">
    <div class="sc-wrap">
     <p class="contact-line"><span>ישראל אדם, מנכ״ל</span><a href="tel:+972546303388"><span class="num">054-6303388</span></a><a href="#contact">לשריון תאריך</a></p>
-    <div class="legal"><span>© א.א בראבו גרופ בע״מ</span><span>צילומי המופע: <bdi dir="ltr">Alena Circus Photo</bdi></span></div>
+    <div class="legal"><span>© א.א בראבו גרופ בע״מ</span><span>צילומי המופע: <bdi dir="ltr">Alena Circus Photo</bdi></span><a href="accessibility.html">הצהרת נגישות</a></div>
    </div>
   </div>
  </section>

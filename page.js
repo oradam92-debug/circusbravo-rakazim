@@ -35,9 +35,9 @@
  const seas = p => p[3] || S[p[2]] || '';
  const when = p => `${seas(p)} ${p[1]}`.trim();
  const nums = t => esc(t).replace(/\d[\d,–]*\d|\d/g, m => num(m)).replace(/(^|>)([^<]+)/g, (m, g, t) => g + t.replace(/[A-Za-z][A-Za-z &;]*[A-Za-z]/g, x => `<bdi dir="ltr">${x}</bdi>`));
- const card = (p, i, opts = {}) => `<button type="button" class="pcard${opts.feat ? ' feat' : ''}" role="listitem" style="--prod:${p[6]}" data-i="${i}" aria-label="${esc(p[4])}, ${when(p)}, מבית בראבו. הגדלת הפוסטר">
+ const card = (p, i, opts = {}) => `<button type="button" class="pcard${opts.feat ? ' feat' : ''}" style="--prod:${p[6]}" data-i="${i}">
   <span class="pcard__art"><img src="assets/p/thumb/${p[0]}.webp" alt="" width="600" height="849" loading="lazy" decoding="async"></span>
-  <span class="pcard__meta"><span class="house">מבית בראבו</span><span class="pcard__nm"><bdi>${esc(p[4])}</bdi></span><span class="pcard__se">${seas(p)} ${num(p[1])}</span>${opts.line && p[5] ? `<span class="pline">${nums(p[5])}</span>` : ''}${opts.feat ? `<span class="extra">שחלום עולה על כל דמיון<small>ההפקה הנוכחית · בהנחיית אחינועם פורת</small></span>` : ''}</span>
+  <span class="pcard__meta"><span class="house">מבית בראבו</span><span class="pcard__nm"><bdi>${esc(p[4])}</bdi></span><span class="pcard__se">${seas(p)} ${num(p[1])}</span>${opts.line && p[5] ? `<span class="pline">${nums(p[5])}</span>` : ''}${opts.feat ? `<span class="extra">שחלום עולה על כל דמיון<small>ההפקה הנוכחית · בהנחיית אחינועם פורת</small></span>` : ''}</span><span class="vh"> (הגדלת הפוסטר)</span>
  </button>`;
  const PICK = [0,1,3,5,6,7,12,13];
  const railEnd = D.querySelector('.rail__end');
@@ -81,6 +81,8 @@
   const v = n => ((f.elements[n] && f.elements[n].value) || '').trim();
   const need = ['name','org','phone'].filter(n => n === 'phone' ? v('phone').replace(/\D/g, '').length < 9 : !v(n));
   ['name','org','phone'].forEach(n => { const inp = f.elements[n], bad = need.includes(n); inp.setAttribute('aria-invalid', bad ? 'true' : 'false'); D.getElementById(inp.id + '-e').hidden = !bad; });
+  const sum = D.getElementById('f-sum');
+  if (sum) sum.textContent = need.length ? (need.length === 1 ? 'שדה חובה אחד חסר או שגוי.' : `${need.length} שדות חובה חסרים או שגויים.`) : '';
   if (need.length) { f.elements[need[0]].focus(); return; }
   const season = (f.querySelector('input[name=season]:checked') || {}).value || '';
   const lines = [
@@ -92,7 +94,10 @@
   ].filter(Boolean).join('\n');
   const url = `https://wa.me/${WA}?text=` + encodeURIComponent(lines);
   f.dataset.waUrl = url;
-  const w = window.open(url, '_blank', 'noopener'); if (!w && !window.__noNav) location.href = url;
+  // no 'noopener' feature: with it window.open always returns null, and the fallback
+  // below then navigated this tab away as well. The opener is cut by hand instead.
+  const w = window.open(url, '_blank');
+  if (w) { try { w.opener = null; } catch (_) {} } else if (!window.__noNav) location.href = url;
   f.querySelector('.fdone').hidden = false;
  });
 
@@ -110,7 +115,7 @@
   const wob = D.getElementById('wob'), rail = D.getElementById('rail'), mir = wob.querySelector('.wob__mirror');
   wob.setAttribute('data-sc-act', 'flow'); wob.removeAttribute('data-sc-span');
   rail.removeAttribute('data-sc-pan');
-  rail.setAttribute('role', 'list'); rail.setAttribute('aria-label', 'מבחר הפקות, החלקה לצדדים');
+  rail.setAttribute('role', 'group'); rail.setAttribute('aria-label', 'מבחר הפקות, החלקה לצדדים');
   const lead = rail.querySelector('.rail__lead'), end = rail.querySelector('.rail__end');
   lead.className = 'wob__lead'; lead.insertAdjacentHTML('beforeend', '<p class="wob__hint" aria-hidden="true">החליקו לעוד הפקות ←</p>');
   end.className = 'wob__end';
@@ -130,8 +135,10 @@
 
  /* ---------- programme menu ---------- */
  const prog = D.getElementById('prog');
- D.getElementById('menu-open').addEventListener('click', () => prog.showModal());
+ const menuBtn = D.getElementById('menu-open');
+ menuBtn.addEventListener('click', () => { prog.showModal(); menuBtn.setAttribute('aria-expanded', 'true'); });
  D.getElementById('menu-close').addEventListener('click', () => prog.close());
+ prog.addEventListener('close', () => menuBtn.setAttribute('aria-expanded', 'false'));
  prog.addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a) return;
   const h = a.getAttribute('href'); if (!h || h[0] !== '#') { prog.close(); return; }
@@ -158,7 +165,12 @@
   page = pg; D.title = pg.dataset.title;
   if (changed) sc.layout();
   if (el === pg) { scrollTo(0, 0); if (changed && pg.id === 'world') { const h = pg.querySelector('h1'); h && h.focus({preventScroll: true}); } }
-  else requestAnimationFrame(() => { el.scrollIntoView({block: 'start'}); sc.read(); });
+  else requestAnimationFrame(() => {
+   el.scrollIntoView({block: 'start'}); sc.read();
+   // keyboard and screen-reader users land where the link pointed, not back on the menu button
+   if (!el.matches('a[href],button,input,summary,[tabindex]')) { el.setAttribute('tabindex', '-1'); el.setAttribute('data-route-focus', ''); }
+   el.focus({preventScroll: true});
+  });
   barTick();
  };
  D.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } });
@@ -169,10 +181,14 @@
  D.addEventListener('focusin', e => {
   const cue = e.target.closest && e.target.closest('[data-open]'); if (!cue) return;
   const a = sc.acts.find(x => x.el.contains(cue)); if (!a || !a.pinned) return;
-  if (parseFloat(getComputedStyle(cue).opacity) > 0.85) return;
   const travel = Math.max(a.height - innerHeight, 1);
-  // after the engine's own focusin centring, which parks a pinned act at the wrong progress
-  setTimeout(() => scrollTo({top: a.top + travel * parseFloat(cue.dataset.open), behavior: 'instant'}), 0);
+  // after the engine's own focusin centring and the browser's own scroll-into-view (which can
+  // carry a phone past the end of the pin): park the act where this cue is open
+  setTimeout(() => {
+   const inPin = scrollY >= a.top - 1 && scrollY <= a.top + travel + 1;
+   if (inPin && parseFloat(getComputedStyle(cue).opacity) > 0.85) return;
+   scrollTo({top: a.top + travel * parseFloat(cue.dataset.open), behavior: 'instant'});
+  }, 0);
  });
 
  /* ============ HERO: four planes at four rates ============ */
@@ -267,4 +283,27 @@
  };
  requestAnimationFrame(loop);
  D.addEventListener('visibilitychange', () => { if (D.hidden && !vid.paused) vid.pause(); });
+ /* ---------- links that open a new tab say so to screen readers ---------- */
+ D.querySelectorAll('a[target=_blank]').forEach(a => {
+  a.relList.add('noopener'); a.relList.add('noreferrer');
+  if (/לשונית חדשה/.test(a.textContent + (a.getAttribute('aria-label') || ''))) return;
+  if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', a.getAttribute('aria-label') + ' (נפתח בלשונית חדשה)');
+  else a.insertAdjacentHTML('beforeend', '<span class="vh"> (נפתח בלשונית חדשה)</span>');
+ });
+
+ /* ---------- keyboard on the pan rail (desktop): scroll until the focused card is on screen ---------- */
+ const wobAct = actOf(D.getElementById('wob'));
+ if (wobAct && wobAct.pinned) D.getElementById('rail').addEventListener('focusin', e => {
+  const el = e.target;
+  setTimeout(() => {
+   const fits = () => { const r = el.getBoundingClientRect(); return r.left >= 8 && r.right <= innerWidth - 8 && r.top >= 0 && r.bottom <= innerHeight; };
+   if (fits()) return;
+   const travel = Math.max(wobAct.height - innerHeight, 1), y0 = scrollY;
+   for (let i = 0; i <= 50; i++) {
+    scrollTo({top: wobAct.top + travel * i / 50, behavior: 'instant'}); sc.read();
+    if (fits()) return;
+   }
+   scrollTo({top: y0, behavior: 'instant'}); sc.read();
+  }, 0);
+ });
 })();
