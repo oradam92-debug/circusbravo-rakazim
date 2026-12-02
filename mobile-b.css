@@ -1,0 +1,125 @@
+/* =====================================================================
+   mobile-b.css · phones, the lower half of the page
+   Scope: "לרכזי ורכזות תרבות" (#offer) to the end: three routes, the hall,
+   FAQ, the booking form, the footer, plus the menu (התוכנייה) and the dock.
+   Loaded after the page's own <style>. Everything is phone-only except the
+   one fix below, which is a bug on every width.
+   ===================================================================== */
+
+/* the season chip "קיץ 2027": the year's own <span> was drawn as a second pill */
+.chip span span{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;color:inherit;width:auto}
+
+@media (max-width:899px){
+
+ /* anchors land below the fixed bar, not under it */
+ #offer,#offer-halls,#faq,#contact,#book{scroll-margin-top:calc(var(--bar-h,58px) + 12px)}
+
+ /* ---------- the offer: one idea per card ---------- */
+ #offer .lbl{font-size:1.3rem;line-height:1.25}
+ #offer .cols{display:grid;gap:28px}
+ .spec{gap:10px}
+ .spec li{grid-template-columns:40px 1fr;gap:12px;padding:16px}
+ .spec .k{width:40px;height:40px}
+ .spec p{font-size:1rem;line-height:1.55}
+ .spec-note{font-size:1rem;line-height:1.55}
+ .spec-note a{display:inline-flex;align-items:center;min-height:44px}
+
+ /* "what I present to the authority": one dark card, airy bullets.
+    The same four lines are the first FAQ item on desktop; on a phone they are
+    said once, here, and the FAQ starts with the hall question. */
+ .present{padding:22px 20px 24px}
+ .present h3{font-size:1.45rem;line-height:1.25}
+ .present ul{gap:14px;line-height:1.6}
+ .present .inl{display:inline-block;padding-block:10px;line-height:1.4}
+ #faq .faq details.mb-dup{display:none}
+
+ /* three ways of working: stacked cards, number beside the title */
+ .routes{grid-template-columns:1fr;gap:12px}
+ .route{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;padding:20px 18px}
+ .route .n{font-size:2.2rem;grid-row:span 2}
+ .route h3{margin:0 0 6px;font-size:1.3rem;line-height:1.25}
+ .route p{grid-column:2;font-size:1.02rem;line-height:1.6}
+
+ /* halls that hosted us: a quiet, readable list */
+ .halls ul{flex-direction:column;flex-wrap:nowrap;gap:0;background:#fff;border-radius:var(--sc-r-lg);box-shadow:0 1px 2px rgba(40,20,90,.1);overflow:hidden}
+ .halls li{background:none;border-radius:0;box-shadow:none;padding:12px 18px;min-height:52px;display:flex;align-items:center;font-size:1.02rem;line-height:1.4}
+ .halls li+li{border-top:1px solid #E6DFF5}
+ .halls .after{font-size:1rem;line-height:1.55}
+
+ /* the CTA pair under the offer */
+ .desk__ctas{flex-direction:column;align-items:stretch;gap:6px}
+ .desk__ctas .btn{min-height:56px;font-size:1.15rem}
+ .desk__ctas .tlink{min-height:48px;display:flex;align-items:center;justify-content:center}
+
+ /* ---------- FAQ: an accordion for the thumb ---------- */
+ .faq{gap:10px}
+ .faq summary{font-size:1.15rem;padding:14px 18px;min-height:60px;line-height:1.35;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ .faq summary::after{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#F1ECFA;font-size:1.5rem}
+ .faq details[open] summary::after{background:#1A1030;color:var(--sc-accent)}
+ .faq .body{padding:0 18px 20px;font-size:1.06rem;line-height:1.65}
+ .faq .body ul{gap:10px}
+ .faq .inl{display:inline-block;padding-block:10px;line-height:1.4}
+ .phone-line a{display:inline-flex;align-items:center;min-height:44px}
+
+ /* ---------- close: contact card ---------- */
+ .idcard a{display:flex;align-items:center;min-height:44px}
+ .idcard a.tel{min-height:48px}
+
+ /* ---------- the form ---------- */
+ .book .row2{grid-template-columns:1fr}
+ .fld{gap:8px}
+ .fld label,.fld legend{font-size:1.0625rem;line-height:1.35}
+ .fld input{width:100%;min-height:54px;font-size:1.0625rem;padding:0 16px}  /* 17px: iOS never zooms */
+ .fld input::placeholder{color:#6B6185}
+ .err{font-size:1rem;line-height:1.45}
+ .req{font-size:inherit}
+ .fnote,.fnote:first-child{font-size:1rem;line-height:1.55}
+ .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+ .chip>span{width:100%;justify-content:center;min-height:52px;padding:0 12px;font-size:1.0625rem}
+ .chip>span .num{font-size:inherit}
+ .book .btn{min-height:60px;font-size:1.2rem;margin-top:24px}
+ .fdone{font-size:1rem;line-height:1.55}
+ .fdone a{display:inline-block;padding-block:8px}
+
+ /* ---------- footer ---------- */
+ .foot{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+ .foot .tag{font-size:1rem;line-height:1.6;max-width:30ch;margin-inline:auto}
+ .fnav{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:14px 0}
+ .fnav a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0;line-height:1.3;text-align:center}
+ .fnav a:last-child:nth-child(odd){grid-column:1 / -1}
+ .contact-line{display:flex;flex-direction:column;align-items:center;gap:0}
+ .contact-line a{display:flex;align-items:center;min-height:48px;padding:0}
+ .legal{font-size:1rem;line-height:1.5;flex-direction:column;gap:4px}
+
+ /* ---------- the menu: a clean full screen with big items ---------- */
+ .prog{width:100%;max-width:none;height:100dvh;max-height:none;margin:0}
+ .prog__in{min-height:100dvh;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+ .prog__top{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+ .prog__top img{height:30px;width:auto}
+ .prog__x{min-width:48px;min-height:48px}
+ .prog h2{font-size:1rem}
+ .prog ol{margin:0;padding:0}
+ .prog li a{display:block;min-height:56px;padding:12px 0;font-size:1.65rem;line-height:1.2}
+ .prog li a small{display:block;font-size:1rem;line-height:1.4;margin-top:4px}
+ .prog__end{margin-top:auto;padding-top:20px}
+ .prog__end .btn{width:100%;min-height:56px}
+ .prog__season{font-size:1rem}
+
+ /* ---------- the dock: "לשריון תאריך" at the thumb ----------
+    The bar keeps only the logo and the menu; the booking button lives at the
+    bottom. Off over the hero and the gate, off when the form is near, off while
+    typing, and it steps aside when another page button reaches the thumb zone. */
+ .bar__cta{display:none}
+ .dock{display:flex;position:fixed;z-index:var(--sc-z-chrome,50);inset-inline:16px;bottom:calc(12px + env(safe-area-inset-bottom));
+  min-height:56px;align-items:center;justify-content:center;border-radius:999px;background:var(--sc-accent);color:var(--sc-accent-ink,#1A1030);
+  font-family:var(--sc-font-display);font-weight:800;font-size:1.15rem;text-decoration:none;
+  box-shadow:0 2px 0 #B8860F,0 12px 28px -8px rgba(6,4,20,.6);
+  transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom)));visibility:hidden;
+  transition:transform 260ms var(--sc-ease-out,ease-out),visibility 0s linear 260ms}
+ .dock.on{transform:none;visibility:visible;transition:transform 260ms var(--sc-ease-out,ease-out),visibility 0s}
+ .dock:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ body.mb-typing .dock{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom)));visibility:hidden}
+}
+@media (max-width:899px) and (prefers-reduced-motion:reduce){
+ .dock,.dock.on{transition:none}
+}
